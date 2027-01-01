@@ -17,6 +17,13 @@ class Seo
 
     public ?string $image = null;
 
+    /** Share-image dimensions and alt text, sent as og:image:* so platforms can show the image on the first share. */
+    public ?int $imageWidth = null;
+
+    public ?int $imageHeight = null;
+
+    public ?string $imageAlt = null;
+
     public string $type = 'website';
 
     public bool $noindex = false;

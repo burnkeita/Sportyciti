@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Services\Content\ContentQuery;
+use App\Services\Content\SocialImage;
 use App\Services\Content\ViewRecorder;
 use App\Support\Seo;
 use Illuminate\Http\Request;
@@ -51,7 +52,14 @@ class ArticleController extends Controller
         $display = $article->displayCategory();
         $image = $article->socialImage();
 
-        $seo->set($article->metaTitle(), $article->metaDescription(), $article->canonical_url ?: $article->url(), $image?->url('lg'));
+        $shareImageUrl = $image ? app(SocialImage::class)->url($image) : null;
+
+        $seo->set($article->metaTitle(), $article->metaDescription(), $article->canonical_url ?: $article->url(), $shareImageUrl);
+        if ($shareImageUrl) {
+            $seo->imageWidth = SocialImage::WIDTH;
+            $seo->imageHeight = SocialImage::HEIGHT;
+            $seo->imageAlt = $image->altText();
+        }
         $seo->type = 'article';
         $seo->noindex = $seo->noindex || $article->noindex;
         $seo->properties = array_filter([
@@ -73,7 +81,7 @@ class ArticleController extends Controller
             'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $article->url()],
             'headline' => mb_substr($article->title, 0, 110),
             'description' => $article->metaDescription(),
-            'image' => $image ? [$image->url('lg')] : null,
+            'image' => $image ? array_values(array_unique(array_filter([$shareImageUrl, $image->url('lg')]))) : null,
             'datePublished' => $article->published_at?->toIso8601String(),
             'dateModified' => $article->updated_at?->toIso8601String(),
             'author' => $article->author ? array_filter(['@type' => 'Person', 'name' => $article->author->name, 'url' => $article->author->url()]) : null,

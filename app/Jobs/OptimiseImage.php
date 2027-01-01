@@ -3,14 +3,16 @@
 namespace App\Jobs;
 
 use App\Models\Media;
+use App\Services\Content\SocialImage;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Generates responsive WebP variants (sm/md/lg) with GD and records image dimensions.
- * Originals are kept untouched; variants are served via srcset.
+ * Generates responsive WebP variants (sm/md/lg) with GD and records image dimensions,
+ * plus the 1200×630 JPEG used for social sharing. Originals are kept untouched;
+ * variants are served via srcset.
  */
 class OptimiseImage implements ShouldQueue
 {
@@ -73,5 +75,7 @@ class OptimiseImage implements ShouldQueue
         imagedestroy($source);
 
         $media->forceFill(['width' => $width, 'height' => $height, 'variants' => $variants])->saveQuietly();
+
+        app(SocialImage::class)->ensure($media);
     }
 }

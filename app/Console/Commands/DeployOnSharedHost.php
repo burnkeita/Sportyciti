@@ -26,6 +26,7 @@ class DeployOnSharedHost extends Command
             'Clear old caches' => ['optimize:clear', []],
             'Run database migrations' => $this->option('no-migrate') ? null : ['migrate', ['--force' => true]],
             'Link public uploads (storage:link)' => ['storage:link', ['--force' => true]],
+            'Create missing image sizes and share images' => ['media:optimise', []],
             'Cache config, routes, events and views' => ['optimize', []],
             'Cache Filament components and icons' => ['filament:optimize', []],
         ];
